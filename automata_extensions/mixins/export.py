@@ -21,6 +21,7 @@ Méthodes fournies (numérotation du cahier des charges) :
 
 from __future__ import annotations
 
+import shutil
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 EtatT = Any
@@ -240,9 +241,17 @@ class ExportMixin:
                 "(pip install dot2tex), qui s'appuie lui-même sur Graphviz."
             ) from erreur
 
+        if shutil.which("dot") is None:
+            raise RuntimeError(
+                "Le binaire Graphviz (`dot`) est introuvable : dot2tex en a "
+                "besoin. Installez Graphviz et ajoutez-le au PATH."
+            )
+
         try:
             code_tikz = dot2tex.dot2tex(self.vers_dot(), format="tikz", crop=True)
-        except Exception as erreur:  # dot2tex peut lever divers types d'erreurs
+        # dot2tex appelle sys.exit(1) quand Graphviz échoue : SystemExit
+        # n'hérite pas de Exception, il faut donc l'intercepter explicitement.
+        except (Exception, SystemExit) as erreur:
             raise RuntimeError(
                 "La conversion en TikZ via dot2tex a échoué. Vérifiez que "
                 "Graphviz est installé et accessible."

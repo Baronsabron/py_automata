@@ -71,6 +71,11 @@ cd <depot>
 pip install automata-lib
 ```
 
+> Le dépôt contient un dossier `automata/` (copie **non modifiée** de la
+> bibliothèque d'origine, voir [Crédits et licences](#crédits-et-licences)).
+> Si vous préférez utiliser la version publiée sur PyPI, installez
+> `automata-lib` avec `pip` et retirez ce dossier de votre `PYTHONPATH`.
+
 ### Dépendances optionnelles (export)
 
 | Fonctionnalité | Dépendance |
@@ -138,8 +143,11 @@ emonde = dfa.trim()     # ExtendedDFA ne contenant que q0 et q1
 
 Les méthodes qui délèguent à `automata-lib` (`minimiser`, `complementer`,
 `determiniser`, `nfa_vers_dfa`, `automate_de_brzozowski`…) renvoient un
-`DFA`/`NFA` **standard**. Utilisez `depuis()` pour retrouver toutes les
-méthodes des mixins :
+`DFA`/`NFA` **de `automata-lib`**, qui peut être un objet standard ou une
+instance de la sous-classe selon la méthode et la version de la bibliothèque
+(par exemple `minify` conserve la classe de `self`, `DFA.from_nfa` non).
+Appelez `depuis()` dans tous les cas : il est sans effet (sans copie) si
+l'objet est déjà un `ExtendedDFA`/`ExtendedNFA`.
 
 ```python
 minimal = ExtendedDFA.depuis(dfa.minimiser())
@@ -226,9 +234,10 @@ L'ordre d'héritage est
 - **Wrappers natifs et type de retour.** Les méthodes `complementer`,
   `minimiser`, `determiniser`, `nfa_vers_dfa`, `automate_de_brzozowski`,
   `supprimer_epsilon`, `inverser`, `regex_vers_nfa` et
-  `grammaire_vers_automate` renvoient des objets `DFA`/`NFA` standard de
-  `automata-lib`. Utilisez `ExtendedDFA.depuis(...)` / `ExtendedNFA.depuis(...)`
-  pour les ré-enrichir. À l'inverse, `trim`, `extraire_sous_automate`,
+  `grammaire_vers_automate` renvoient des objets construits par
+  `automata-lib` (type standard ou sous-classe selon la méthode et la
+  version). Utilisez `ExtendedDFA.depuis(...)` / `ExtendedNFA.depuis(...)`
+  pour être sûr de retrouver les mixins. À l'inverse, `trim`, `extraire_sous_automate`,
   `completer` et `plus_grand_prefixe_clos` conservent le type de `self`.
 - **Méthodes réservées à un type d'automate.** `completer`, `complementer`,
   `minimiser`, `produit_cartesien`, `est_inclus_dans` exigent un `DFA` ;
@@ -293,5 +302,5 @@ Le code du package `automata_extensions` et ses tests sont distribués sous
 **licence MIT** — voir le fichier [`LICENSE`](LICENSE).
 
 ```
-Copyright (c) 2026 PAVIER--BLANC Robin
+Copyright (c) 2026 PAVIER
 ```

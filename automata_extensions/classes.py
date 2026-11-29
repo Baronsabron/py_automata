@@ -43,10 +43,13 @@ En revanche, les méthodes qui délèguent à ``automata-lib`` nativement
 (``complementer``, ``minimiser``, ``determiniser``, ``nfa_vers_dfa``,
 ``automate_de_brzozowski``, ``supprimer_epsilon``,
 ``vers_regex_par_elimination``, ``regex_vers_nfa``, ``inverser``) renvoient
-un ``DFA``/``NFA`` *standard* de ``automata-lib`` (c'est ``automata-lib``
-lui-même, et non ce package, qui construit l'objet résultat). Pour
-enchaîner d'autres méthodes des mixins sur un tel résultat, utilisez
-:meth:`ExtendedDFA.depuis` / :meth:`ExtendedNFA.depuis` :
+un objet construit par ``automata-lib`` lui-même (et non par ce package) :
+selon la méthode et la version de la bibliothèque, c'est un ``DFA``/``NFA``
+*standard* (par exemple ``DFA.from_nfa``) ou une instance de la sous-classe
+(par exemple ``minify``, qui utilise ``self.__class__``). Pour être sûr de
+pouvoir enchaîner d'autres méthodes des mixins, utilisez dans tous les cas
+:meth:`ExtendedDFA.depuis` / :meth:`ExtendedNFA.depuis` (sans effet si
+l'objet est déjà du bon type) :
 
 Example:
     >>> brut = ExtendedDFA(states=..., input_symbols=..., transitions=...,

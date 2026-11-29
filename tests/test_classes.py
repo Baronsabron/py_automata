@@ -115,9 +115,11 @@ class TestPreservationDuSousType:
 # ----------------------------------------------------------------------
 class TestDepuis:
     def test_reenveloppe_un_dfa_natif(self, dfa_avec_etats_redondants):
-        # minimiser() délègue à DFA.minify() natif : renvoie un DFA standard.
+        # minimiser() délègue à DFA.minify() natif. Selon la version
+        # d'automata-lib, le résultat est un DFA standard ou une instance de
+        # la sous-classe (self.__class__) : on ne présuppose pas lequel.
         minimal_natif = dfa_avec_etats_redondants.minimiser()
-        assert not isinstance(minimal_natif, ExtendedDFA)
+        assert isinstance(minimal_natif, DFA)
 
         minimal = ExtendedDFA.depuis(minimal_natif)
         assert isinstance(minimal, ExtendedDFA)

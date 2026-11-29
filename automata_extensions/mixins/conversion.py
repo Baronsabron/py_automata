@@ -361,23 +361,37 @@ class ConversionMixin:
     def vers_regex_par_elimination(self) -> str:
         """Convertit l'automate en expression régulière par élimination des états.
 
-        Simple wrapper autour de ``NFA.to_regex()``, natif dans
-        ``automata-lib`` (qui construit en interne un ``GNFA`` — Generalized
-        NFA — et élimine successivement les états intermédiaires).
+        Wrapper autour du ``GNFA`` (Generalized NFA) natif de
+        ``automata-lib`` (``GNFA.from_nfa(...).to_regex()``), qui élimine
+        successivement les états intermédiaires. Selon la version
+        d'``automata-lib``, ``NFA.to_regex()`` n'existe pas toujours : on
+        l'utilise s'il est présent, sinon on passe par ``GNFA``. Un DFA est
+        d'abord converti avec ``NFA.from_dfa()``.
 
         Returns:
-            str: Une expression régulière reconnaissant le même langage que
-            ``self``.
+            str: Une expression régulière (syntaxe d'``automata-lib``)
+            reconnaissant le même langage que ``self``.
+
+        Raises:
+            TypeError: Si ``self`` n'est ni un ``DFA`` ni un ``NFA``.
 
         Example:
             >>> automate.vers_regex_par_elimination()
             '(0|1(01*0)*1)*'
         """
         if isinstance(self, NFA):
-            return self.to_regex()
-        if isinstance(self, DFA):
-            return NFA.from_dfa(self).to_regex()
-        raise TypeError("vers_regex_par_elimination() nécessite un DFA ou un NFA.")
+            nfa = self
+        elif isinstance(self, DFA):
+            nfa = NFA.from_dfa(self)
+        else:
+            raise TypeError("vers_regex_par_elimination() nécessite un DFA ou un NFA.")
+
+        if hasattr(nfa, "to_regex"):
+            return nfa.to_regex()
+
+        from automata.fa.gnfa import GNFA  # import tardif : évite tout import circulaire
+
+        return GNFA.from_nfa(nfa).to_regex()
 
     # ------------------------------------------------------------------
     # 54. Conversion DFA → regex par système d'équations (lemme d'Arden)
